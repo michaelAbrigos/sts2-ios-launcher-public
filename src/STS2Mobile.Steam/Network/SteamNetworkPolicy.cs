@@ -20,7 +20,7 @@ public static class SteamNetworkPolicy
         "steamserver.net"
     ];
 
-    // Steam Cloud keeps file contents with three storage providers and gives the signed-in client a
+    // Steam Cloud keeps file contents with several storage providers and gives the signed-in client a
     // signed address for each file, choosing the provider per file. Examples:
     // steamcloud-us-west3.s3.dualstack.us-west-2.amazonaws.com, steamcloud-tokyo / -us-west1 / -hk
     // .storage.googleapis.com, steamcloudquincy / steamcloudlrstyo.blob.core.windows.net.
@@ -39,6 +39,14 @@ public static class SteamNetworkPolicy
         // Microsoft Azure Blob Storage (account names are at most 24 lowercase letters and digits)
         new(@"^steamcloud[a-z0-9]{1,14}\.blob\.core\.windows\.net\z", RegexOptions.CultureInvariant)
     ];
+
+    // Exact Alibaba Cloud OSS endpoints reported for Steam Cloud saves.
+    private static readonly HashSet<string> AlibabaCloudStorageHosts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "steamcloud-sgp.oss-accelerate.aliyuncs.com",
+        "steamcloud-hkg.oss-accelerate.aliyuncs.com",
+        "steamcloud-man.oss-ap-southeast-6.aliyuncs.com"
+    };
 
     public static bool IsAllowedHost(string? host)
     {
@@ -71,7 +79,8 @@ public static class SteamNetworkPolicy
             string.IsNullOrEmpty(uri.UserInfo) && string.IsNullOrEmpty(uri.Fragment) && IsCloudStorageHost(uri.IdnHost);
     }
 
-    public static bool IsCloudStorageHost(string host) => CloudStorageHosts.Any(pattern => pattern.IsMatch(host));
+    public static bool IsCloudStorageHost(string host) =>
+        AlibabaCloudStorageHosts.Contains(host) || CloudStorageHosts.Any(pattern => pattern.IsMatch(host));
 
     /// <summary>
     /// Formats scheme, host and port only for diagnostics (never path, query or signed tokens).

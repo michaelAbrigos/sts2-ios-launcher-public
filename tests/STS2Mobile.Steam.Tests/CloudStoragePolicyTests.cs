@@ -14,6 +14,9 @@ public class CloudStoragePolicyTests
         "https://steamcloud-hk.storage.googleapis.com/a",
         "https://steamcloudquincy.blob.core.windows.net/a",
         "https://steamcloudlrstyo.blob.core.windows.net/a",
+        "https://steamcloud-sgp.oss-accelerate.aliyuncs.com/a",
+        "https://steamcloud-hkg.oss-accelerate.aliyuncs.com/a",
+        "https://steamcloud-man.oss-ap-southeast-6.aliyuncs.com/a?Signature=example",
     ];
 
     [Theory]
@@ -47,6 +50,13 @@ public class CloudStoragePolicyTests
     [InlineData("https://steamcloudquincy.table.core.windows.net/a")]
     [InlineData("https://steamcloudquincy.blob.core.windows.net:8443/a")]
     [InlineData("https://steamcloudaccountnamewaytoolong.blob.core.windows.net/a")]
+    [InlineData("http://steamcloud-sgp.oss-accelerate.aliyuncs.com/a")]
+    [InlineData("https://steamcloud-man.oss-ap-southeast-6.aliyuncs.com:8443/a")]
+    [InlineData("https://steamcloud-man.oss-ap-southeast-6.aliyuncs.com.example.com/a")]
+    [InlineData("https://still-another-bucket.oss-accelerate.aliyuncs.com/a")]
+    [InlineData("https://oss-accelerate.aliyuncs.com/steamcloud-sgp/a")]
+    [InlineData("https://name@steamcloud-hkg.oss-accelerate.aliyuncs.com/a")]
+    [InlineData("https://steamcloud-hkg.oss-accelerate.aliyuncs.com/a#fragment")]
     public void RefusesLookalikeStorage(string address) =>
         Assert.False(SteamNetworkPolicy.IsCloudStorage(new Uri(address)));
 }
